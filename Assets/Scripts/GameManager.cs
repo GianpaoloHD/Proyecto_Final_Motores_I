@@ -134,13 +134,10 @@ public class GameManager : MonoBehaviour
     // REINICIAR EL NIVEL ACTUAL
     public void RestartLevel()
     {
-        GameSession.lives = startingLives;
+        GameSession.StartNewGame();
 
-        // No reiniciamos los documentos
-        // Tampoco borramos los IDs recogidos
+        Time.timeScale = 1f;
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
+        SceneManager.LoadScene("NIVEL 1");
     }
 }
