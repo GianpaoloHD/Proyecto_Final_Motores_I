@@ -134,6 +134,13 @@ public class PlayerMovement2D : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        gameManager = FindFirstObjectByType<GameManager>();
+
+        if (gameManager == null)
+        {
+            Debug.LogError("No se encontró GameManager en esta escena.");
+        }
     }
 
     private void Start()
@@ -236,13 +243,13 @@ public class PlayerMovement2D : MonoBehaviour
         if (isDead || gameManager.IsGameOver())
             return;
 
-        // Detectar trampas
+        // TRAMPAS
         if (collider.CompareTag("Trap"))
         {
             Respawn();
         }
 
-        // Detectar objetos de vida
+        // VIDAS
         else if (collider.CompareTag("Life"))
         {
             bool collected = gameManager.AddLife();
@@ -250,6 +257,21 @@ public class PlayerMovement2D : MonoBehaviour
             if (collected)
             {
                 Destroy(collider.gameObject);
+            }
+        }
+
+        // DOCUMENTOS
+        else if (collider.CompareTag("Document"))
+        {
+            DocumentCollectible document =
+                collider.GetComponent<DocumentCollectible>();
+
+            if (document != null)
+            {
+                gameManager.CollectDocument(
+                    document.DocumentID,
+                    document.gameObject
+                );
             }
         }
     }

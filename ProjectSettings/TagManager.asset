@@ -6,6 +6,8 @@ TagManager:
   tags:
   - Trap
   - Life
+  - Coin
+  - Document
   layers:
   - Default
   - TransparentFX

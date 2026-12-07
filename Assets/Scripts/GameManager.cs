@@ -1,47 +1,63 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    [Header("Sistema de vidas")]
+    [Header("Configuración de vidas")]
     [SerializeField] private int startingLives = 3;
     [SerializeField] private int maxLives = 5;
 
-    private int currentLives;
-    
-
     [Header("Interfaz")]
     [SerializeField] private TMP_Text livesText;
+    [SerializeField] private TMP_Text documentsText;
     [SerializeField] private GameObject gameOverPanel;
-
-
-    
+    [SerializeField] private TMP_Text levelText;
 
     private bool gameOver = false;
 
     private void Start()
     {
-        currentLives = startingLives;
-        UpdateLivesUI();
+        // Inicializar solamente al comenzar una partida nueva
+        if (!GameSession.initialized)
+        {
+            GameSession.StartNewGame();
+        }
+        if (levelText != null)
+        {
+            levelText.text = "Nivel: " + SceneManager.GetActiveScene().name;
+        }
+        gameOver = false;
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
 
-        UpdateLivesUI();
+        UpdateUI();
     }
 
+    // ACTUALIZAR INTERFAZ
+    private void UpdateUI()
+    {
+        if (livesText != null)
+            livesText.text = "Vidas: " + GameSession.lives;
+
+        if (documentsText != null)
+            documentsText.text = "Documentos: " + GameSession.documents;
+    }
+
+    // PERDER UNA VIDA
     public bool LoseLife()
     {
         if (gameOver)
             return true;
 
-        currentLives--;
+        GameSession.lives--;
 
-        UpdateLivesUI();
+        UpdateUI();
 
-        Debug.Log("Vidas restantes: " + currentLives);
+        Debug.Log("Vidas restantes: " + GameSession.lives);
 
-        if (currentLives <= 0)
+        if (GameSession.lives <= 0)
         {
             GameOver();
             return true;
@@ -50,14 +66,56 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
-    private void UpdateLivesUI()
+    // RECUPERAR UNA VIDA
+    public bool AddLife()
     {
-        if (livesText != null)
+        if (gameOver || GameSession.lives >= maxLives)
+            return false;
+
+        GameSession.lives++;
+
+        UpdateUI();
+
+        return true;
+    }
+
+    // RECOGER DOCUMENTO
+    public void CollectDocument(string documentID, GameObject document)
+    {
+        if (gameOver || document == null)
+            return;
+
+        if (string.IsNullOrEmpty(documentID))
         {
-            livesText.text = "Vidas: " + currentLives;
+            Debug.LogError("El documento no tiene un ID asignado.");
+            return;
+        }
+
+        // Evitar recoger dos veces el mismo documento
+        if (GameSession.collectedDocumentIDs.Add(documentID))
+        {
+            GameSession.documents++;
+
+            document.SetActive(false);
+
+            UpdateUI();
+
+            Debug.Log("Documentos recogidos: " +
+                GameSession.documents);
+        }
+        else
+        {
+            document.SetActive(false);
         }
     }
 
+    // COMPROBAR SI UN DOCUMENTO YA FUE RECOGIDO
+    public bool HasDocument(string documentID)
+    {
+        return GameSession.collectedDocumentIDs.Contains(documentID);
+    }
+
+    // GAME OVER
     private void GameOver()
     {
         gameOver = true;
@@ -73,47 +131,16 @@ public class GameManager : MonoBehaviour
         return gameOver;
     }
 
+    // REINICIAR EL NIVEL ACTUAL
     public void RestartLevel()
     {
-        // Restaurar las vidas
-        currentLives = startingLives;
+        GameSession.lives = startingLives;
 
-        // Quitar el estado de Game Over
-        gameOver = false;
+        // No reiniciamos los documentos
+        // Tampoco borramos los IDs recogidos
 
-        // Actualizar contador
-        UpdateLivesUI();
-
-        // Ocultar panel de derrota
-        if (gameOverPanel != null)
-            gameOverPanel.SetActive(false);
-
-        // Buscar al jugador
-        PlayerMovement2D player = FindFirstObjectByType<PlayerMovement2D>();
-
-        if (player != null)
-            player.RestartPlayer();
-
-        Debug.Log("Nivel reiniciado");
-    }
-
-    public bool AddLife()
-    {
-        if (gameOver)
-            return false;
-
-        if (currentLives >= maxLives)
-        {
-            Debug.Log("Ya tienes el máximo de vidas.");
-            return false;
-        }
-
-        currentLives++;
-
-        UpdateLivesUI();
-
-        Debug.Log("Vida obtenida. Vidas actuales: " + currentLives);
-
-        return true;
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().name
+        );
     }
 }
