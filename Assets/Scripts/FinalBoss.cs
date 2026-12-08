@@ -143,7 +143,8 @@ public class FinalBoss : MonoBehaviour
         }
 
         // Cerrar el diálogo al terminar.
-        dialogueBox.SetActive(false);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Credits");
     }
 
     private void LoseGame()
