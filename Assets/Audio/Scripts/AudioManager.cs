@@ -1,5 +1,7 @@
 
+
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
@@ -20,7 +22,6 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        // Evitar que existan varios Audio Managers.
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -29,27 +30,46 @@ public class AudioManager : MonoBehaviour
 
         Instance = this;
 
-        // Conservar el audio entre escenas.
         DontDestroyOnLoad(gameObject);
+
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void Start()
     {
-        PlayMusic();
-        PlayFire();
+        ConfigureSceneAudio(SceneManager.GetActiveScene());
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             Instance = null;
         }
     }
 
-    // =========================
+    // CONFIGURAR AUDIO ENTRE ESCENAS
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ConfigureSceneAudio(scene);
+    }
+
+    private void ConfigureSceneAudio(Scene scene)
+    {
+        if (scene.name == "Credits")
+        {
+            StopMusic();
+            StopFire();
+            return;
+        }
+
+        PlayMusic();
+        PlayFire();
+    }
+
     // MUSICA DE FONDO
-    // =========================
 
     public void PlayMusic()
     {
@@ -69,9 +89,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // =========================
     // SONIDO AMBIENTAL
-    // =========================
 
     public void PlayFire()
     {
@@ -91,9 +109,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // =========================
     // EFECTOS DE SONIDO
-    // =========================
 
     private void PlaySFX(AudioClip clip)
     {

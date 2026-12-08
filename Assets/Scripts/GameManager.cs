@@ -63,9 +63,12 @@ public class GameManager : MonoBehaviour
             return true;
         }
 
+        // SONIDO DE DAÑO
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayHit();
+
         return false;
     }
-
     // RECUPERAR UNA VIDA
     public bool AddLife()
     {
@@ -73,6 +76,10 @@ public class GameManager : MonoBehaviour
             return false;
 
         GameSession.lives++;
+
+        // SONIDO DE CORAZON
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayHeartPickup();
 
         UpdateUI();
 
@@ -95,6 +102,10 @@ public class GameManager : MonoBehaviour
         if (GameSession.collectedDocumentIDs.Add(documentID))
         {
             GameSession.documents++;
+
+            // SONIDO DE DOCUMENTO
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayDocumentPickup();
 
             document.SetActive(false);
 
@@ -120,12 +131,21 @@ public class GameManager : MonoBehaviour
     {
         gameOver = true;
 
+        // SONIDO DE MUERTE
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.StopFire();
+            AudioManager.Instance.PlayDeath();
+        }
+
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 
         Debug.Log("GAME OVER");
     }
 
+    // COMPROBAR SI LA PARTIDA HA TERMINADO
     public bool IsGameOver()
     {
         return gameOver;

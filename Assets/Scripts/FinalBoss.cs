@@ -132,6 +132,14 @@ public class FinalBoss : MonoBehaviour
         {
             victoryAchieved = true;
 
+            // SONIDO DE VICTORIA
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.StopMusic();
+                AudioManager.Instance.StopFire();
+                AudioManager.Instance.PlayVictory();
+            }
+
             ShowDialogue(
                 "¡Lo has conseguido! Has reunido todos los documentos " +
                 "y has completado tu misión. ¡Felicidades!"
@@ -141,7 +149,7 @@ public class FinalBoss : MonoBehaviour
 
             return;
         }
-
+       
         // Cerrar el diálogo al terminar.
         Time.timeScale = 1f;
         SceneManager.LoadScene("Credits");
@@ -149,6 +157,11 @@ public class FinalBoss : MonoBehaviour
 
     private void LoseGame()
     {
+        // SONIDO DE MUERTE
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayDeath();
+
+
         GameSession.StartNewGame();
 
         Time.timeScale = 1f;
